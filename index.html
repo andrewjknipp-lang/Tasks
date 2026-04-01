@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Tasks</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #eeede9;
+    --text: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-tertiary: #9a9a9a;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.2);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --bg-secondary: #242424;
+      --bg-tertiary: #2e2e2e;
+      --text: #f0f0f0;
+      --text-secondary: #a0a0a0;
+      --text-tertiary: #666;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.2);
+    }
+  }
+
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  .config-banner { background: #FAEEDA; border: 0.5px solid #EF9F27; border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 1.5rem; font-size: 13px; color: #633806; line-height: 1.6; }
+  .config-banner strong { font-weight: 500; display: block; margin-bottom: 4px; }
+  .config-banner code { background: rgba(0,0,0,0.08); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .config-banner.hidden { display: none; }
+
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 12px; flex-wrap: wrap; }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .app-title { font-size: 16px; font-weight: 500; }
+  .sync-status { font-size: 11px; color: var(--text-tertiary); }
+  .sync-status.syncing { color: #EF9F27; }
+  .sync-status.error { color: #E24B4A; }
+
+  .view-toggle { display: flex; gap: 3px; background: var(--bg-secondary); border-radius: var(--radius-md); padding: 3px; flex-shrink: 0; }
+  .view-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; font-weight: 500; transition: all 0.15s; }
+  .view-btn.active { background: var(--bg); color: var(--text); border: 0.5px solid var(--border); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 1.25rem; }
+  .stat { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; }
+  .stat-num { font-size: 20px; font-weight: 500; }
+  .stat-lbl { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+  .stat-num.overdue { color: #E24B4A; }
+
+  .add-bar { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .add-bar input[type="text"] { flex: 2; min-width: 160px; }
+  .add-bar input[type="date"] { flex: 1; min-width: 130px; }
+  input[type="text"], input[type="date"], select {
+    font-family: var(--font); font-size: 14px;
+    border: 0.5px solid var(--border-strong); border-radius: var(--radius-md);
+    background: var(--bg); color: var(--text);
+    padding: 0 12px; height: 38px; outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--text-secondary); }
+  select { cursor: pointer; }
+
+  button {
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    border: 0.5px solid var(--border-strong); border-radius: var(--radius-md);
+    background: transparent; color: var(--text); cursor: pointer;
+    padding: 0 16px; height: 38px; transition: all 0.15s;
+  }
+  button:hover { background: var(--bg-secondary); }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  button.primary:hover { opacity: 0.85; }
+
+  .filters { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; height: auto; border-radius: 99px; color: var(--text-secondary); }
+  .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .sort-select { font-size: 12px; height: 30px; padding: 0 8px; margin-left: auto; color: var(--text-secondary); }
+
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 8px; margin-top: 1.25rem; }
+  .section-label:first-of-type { margin-top: 0; }
+  .task-list { display: flex; flex-direction: column; gap: 5px; }
+
+  .task-card { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); transition: border-color 0.15s; }
+  .task-card:hover { border-color: var(--border-strong); }
+  .task-card.done { opacity: 0.4; }
+  .task-card.focused { border-color: var(--border-strong); }
+
+  .check-btn { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.15s; }
+  .check-btn.checked { background: var(--text); border-color: var(--text); }
+  .check-btn.checked::after { content: ''; display: block; width: 4px; height: 7px; border: 1.5px solid var(--bg); border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+
+  .task-name { flex: 1; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-card.done .task-name { text-decoration: line-through; color: var(--text-tertiary); }
+
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; flex-shrink: 0; }
+  .tag-work { background: #E6F1FB; color: #0C447C; }
+  .tag-personal { background: #EAF3DE; color: #27500A; }
+
+  .priority-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .p-high { background: #E24B4A; }
+  .p-medium { background: #EF9F27; }
+  .p-low { background: #9a9a9a; }
+
+  .due-badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; flex-shrink: 0; white-space: nowrap; }
+  .due-ok { background: var(--bg-secondary); color: var(--text-tertiary); }
+  .due-soon { background: #FAEEDA; color: #633806; }
+  .due-overdue { background: #FCEBEB; color: #791F1F; }
+
+  .focus-btn { font-size: 12px; background: none; border: none; height: auto; padding: 2px; cursor: pointer; color: var(--text-tertiary); flex-shrink: 0; opacity: 0; transition: opacity 0.15s; }
+  .task-card:hover .focus-btn { opacity: 1; }
+  .focus-btn.pinned { opacity: 1; color: var(--text); }
+
+  .delete-btn { opacity: 0; font-size: 18px; background: none; border: none; height: auto; padding: 0 2px; cursor: pointer; color: var(--text-tertiary); transition: opacity 0.15s; line-height: 1; }
+  .task-card:hover .delete-btn { opacity: 1; }
+
+  .empty { text-align: center; padding: 2.5rem 0; color: var(--text-tertiary); font-size: 14px; }
+  .loading { text-align: center; padding: 2.5rem 0; color: var(--text-tertiary); font-size: 14px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .focus-header { margin-bottom: 1.5rem; }
+  .focus-date-lbl { font-size: 13px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .focus-title { font-size: 22px; font-weight: 500; }
+  .focus-sub { font-size: 13px; color: var(--text-tertiary); margin-top: 4px; }
+
+  .reset-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: var(--radius-md); background: var(--bg-secondary); margin-bottom: 1.25rem; }
+  .reset-bar span { font-size: 12px; color: var(--text-secondary); }
+  .reset-bar button { height: 30px; font-size: 12px; padding: 0 12px; }
+
+  .focus-slots { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
+  .focus-slot { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); min-height: 54px; }
+  .focus-slot.filled { border-color: var(--border-strong); }
+  .focus-slot.slot-done { opacity: 0.45; }
+  .slot-num { font-size: 12px; color: var(--text-tertiary); width: 16px; text-align: center; flex-shrink: 0; font-weight: 500; }
+  .slot-placeholder { font-size: 13px; color: var(--text-tertiary); flex: 1; }
+  .slot-name { font-size: 14px; flex: 1; }
+  .slot-done .slot-name { text-decoration: line-through; color: var(--text-tertiary); }
+  .remove-focus { font-size: 14px; background: none; border: none; height: auto; padding: 0; cursor: pointer; color: var(--text-tertiary); opacity: 0; transition: opacity 0.15s; }
+  .focus-slot:hover .remove-focus { opacity: 1; }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-track { height: 3px; background: var(--bg-tertiary); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: var(--text); border-radius: 99px; transition: width 0.3s; }
+  .progress-lbl { font-size: 12px; color: var(--text-tertiary); }
+
+  .pick-list { display: flex; flex-direction: column; gap: 5px; }
+  .pick-card { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); cursor: pointer; transition: border-color 0.15s; }
+  .pick-card:hover { border-color: var(--border-strong); }
+  .pick-card.maxed { opacity: 0.4; cursor: default; pointer-events: none; }
+
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="config-banner" id="config-banner">
+    <strong>Setup required — replace the two placeholders in this file:</strong>
+    Find <code>YOUR_SUPABASE_URL</code> and <code>YOUR_SUPABASE_ANON_KEY</code> near the bottom of this file and replace them with your values from Supabase → Project Settings → API.
+  </div>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <span class="app-title">Tasks</span>
+      <span class="sync-status" id="sync-status"></span>
+    </div>
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="all">All tasks</button>
+      <button class="view-btn" data-view="focus">Daily focus</button>
+    </div>
+  </div>
+
+  <div class="view active" id="view-all">
+    <div class="stats" id="stats"></div>
+    <div class="add-bar">
+      <input type="text" id="task-input" placeholder="Add a task… (press Enter)" autocomplete="off" />
+      <input type="date" id="due-input" title="Due date (optional)" />
+      <select id="tag-select"><option value="work">Work</option><option value="personal">Personal</option></select>
+      <select id="priority-select"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+      <button class="primary" id="add-btn">Add</button>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="work">Work</button>
+      <button class="filter-btn" data-filter="personal">Personal</button>
+      <button class="filter-btn" data-filter="high">High priority</button>
+      <button class="filter-btn" data-filter="overdue">Overdue</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="done">Done</button>
+      <select class="sort-select" id="sort-select">
+        <option value="added">Newest</option>
+        <option value="priority">Priority</option>
+        <option value="due">Due date</option>
+        <option value="alpha">A–Z</option>
+      </select>
+    </div>
+    <div id="task-container"><div class="loading">Loading tasks…</div></div>
+  </div>
+
+  <div class="view" id="view-focus">
+    <div class="reset-bar">
+      <span>Focus picks reset automatically each day.</span>
+      <button id="reset-btn">Reset today's focus</button>
+    </div>
+    <div class="focus-header">
+      <div class="focus-date-lbl" id="focus-date"></div>
+      <div class="focus-title">Today's focus</div>
+      <div class="focus-sub">Pick up to 3 tasks to concentrate on today.</div>
+    </div>
+    <div class="focus-slots" id="focus-slots"></div>
+    <div class="progress-wrap" id="focus-progress"></div>
+    <div class="section-label">Pick from your tasks</div>
+    <div class="pick-list" id="pick-list"></div>
+  </div>
+
+</div>
+<script>
+const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+const PORD = { high: 0, medium: 1, low: 2 };
+const isConfigured = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
+const db = isConfigured ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+if (isConfigured) document.getElementById('config-banner').classList.add('hidden');
+
+const now = new Date();
+const todayStr = now.toISOString().slice(0, 10);
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('focus-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+let tasks = [];
+let activeFilter = 'all';
+let activeSort = 'added';
+let currentView = 'all';
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('sync-status');
+  el.textContent = msg;
+  el.className = 'sync-status' + (cls ? ' ' + cls : '');
+  if (cls !== 'error' && msg) setTimeout(() => { el.textContent = ''; el.className = 'sync-status'; }, 2000);
+}
+
+async function loadTasks() {
+  if (!isConfigured) { tasks = getSampleTasks(); render(); return; }
+  setStatus('Syncing…', 'syncing');
+  const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: false });
+  if (error) { setStatus('Sync error', 'error'); return; }
+  tasks = data;
+  checkDailyReset();
+  setStatus('');
+  render();
+}
+
+async function createTask(t) {
+  if (!isConfigured) { tasks.unshift({ ...t, id: Date.now() }); render(); return; }
+  setStatus('Saving…', 'syncing');
+  const { data, error } = await db.from('tasks').insert([t]).select().single();
+  if (error) { setStatus('Save failed', 'error'); return; }
+  tasks.unshift(data);
+  setStatus('Saved');
+  render();
+}
+
+async function updateTask(id, changes) {
+  if (!isConfigured) { const t = tasks.find(t => t.id === id); if (t) Object.assign(t, changes); render(); return; }
+  setStatus('Saving…', 'syncing');
+  const { error } = await db.from('tasks').update(changes).eq('id', id);
+  if (error) { setStatus('Save failed', 'error'); return; }
+  const t = tasks.find(t => t.id === id);
+  if (t) Object.assign(t, changes);
+  setStatus('Saved');
+  if (currentView === 'focus') renderFocus(); else render();
+}
+
+async function deleteTask(id) {
+  if (!isConfigured) { tasks = tasks.filter(t => t.id !== id); render(); return; }
+  const { error } = await db.from('tasks').delete().eq('id', id);
+  if (error) { setStatus('Delete failed', 'error'); return; }
+  tasks = tasks.filter(t => t.id !== id);
+  render();
+}
+
+async function checkDailyReset() {
+  const lastReset = localStorage.getItem('focus_reset_date');
+  if (lastReset === todayStr) return;
+  const focused = tasks.filter(t => t.focused);
+  if (!focused.length) { localStorage.setItem('focus_reset_date', todayStr); return; }
+  if (isConfigured) await db.from('tasks').update({ focused: false }).eq('focused', true);
+  tasks.forEach(t => t.focused = false);
+  localStorage.setItem('focus_reset_date', todayStr);
+}
+
+if (isConfigured) {
+  db.channel('tasks-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, payload => {
+      if (payload.eventType === 'INSERT') { if (!tasks.find(t => t.id === payload.new.id)) tasks.unshift(payload.new); }
+      else if (payload.eventType === 'UPDATE') { const i = tasks.findIndex(t => t.id === payload.new.id); if (i > -1) tasks[i] = payload.new; }
+      else if (payload.eventType === 'DELETE') { tasks = tasks.filter(t => t.id !== payload.old.id); }
+      if (currentView === 'focus') renderFocus(); else render();
+    }).subscribe();
+}
+
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    document.getElementById('view-all').classList.toggle('active', currentView === 'all');
+    document.getElementById('view-focus').classList.toggle('active', currentView === 'focus');
+    currentView === 'focus' ? renderFocus() : render();
+  });
+});
+
+document.getElementById('add-btn').addEventListener('click', addTask);
+document.getElementById('task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+document.getElementById('sort-select').addEventListener('change', e => { activeSort = e.target.value; render(); });
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    render();
+  });
+});
+document.getElementById('reset-btn').addEventListener('click', async () => {
+  for (const t of tasks.filter(t => t.focused)) await updateTask(t.id, { focused: false });
+  localStorage.setItem('focus_reset_date', todayStr);
+  renderFocus();
+});
+
+function addTask() {
+  const input = document.getElementById('task-input');
+  const name = input.value.trim();
+  if (!name) return;
+  const due = document.getElementById('due-input').value;
+  createTask({ name, tag: document.getElementById('tag-select').value, priority: document.getElementById('priority-select').value, done: false, focused: false, due: due || null, created_at: new Date().toISOString() });
+  input.value = '';
+  document.getElementById('due-input').value = '';
+  input.focus();
+}
+
+function dueBadge(due) {
+  if (!due) return '';
+  const diff = Math.round((new Date(due + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+  if (diff < 0) return `<span class="due-badge due-overdue">Overdue</span>`;
+  if (diff === 0) return `<span class="due-badge due-soon">Today</span>`;
+  if (diff === 1) return `<span class="due-badge due-soon">Tomorrow</span>`;
+  if (diff <= 3) return `<span class="due-badge due-soon">In ${diff}d</span>`;
+  return `<span class="due-badge due-ok">${due.slice(5).replace('-', '/')}</span>`;
+}
+
+function focusedTasks() { return tasks.filter(t => t.focused); }
+
+function filtered() {
+  return tasks.filter(t => {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'done') return t.done;
+    if (activeFilter === 'active') return !t.done;
+    if (activeFilter === 'high') return t.priority === 'high' && !t.done;
+    if (activeFilter === 'overdue') return t.due && !t.done && new Date(t.due + 'T00:00:00') < new Date(todayStr + 'T00:00:00');
+    return t.tag === activeFilter;
+  });
+}
+
+function sorted(arr) {
+  const a = [...arr];
+  if (activeSort === 'priority') a.sort((x, y) => PORD[x.priority] - PORD[y.priority]);
+  else if (activeSort === 'alpha') a.sort((x, y) => x.name.localeCompare(y.name));
+  else if (activeSort === 'due') a.sort((x, y) => { if (!x.due && !y.due) return 0; if (!x.due) return 1; if (!y.due) return -1; return x.due.localeCompare(y.due); });
+  else a.sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+  return a;
+}
+
+function renderStats() {
+  const total = tasks.length, done = tasks.filter(t => t.done).length;
+  const high = tasks.filter(t => t.priority === 'high' && !t.done).length;
+  const overdue = tasks.filter(t => t.due && !t.done && new Date(t.due + 'T00:00:00') < new Date(todayStr + 'T00:00:00')).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-num">${total - done}</div><div class="stat-lbl">Remaining</div></div>
+    <div class="stat"><div class="stat-num">${high}</div><div class="stat-lbl">High priority</div></div>
+    <div class="stat"><div class="stat-num ${overdue > 0 ? 'overdue' : ''}">${overdue}</div><div class="stat-lbl">Overdue</div></div>
+    <div class="stat"><div class="stat-num">${done}</div><div class="stat-lbl">Completed</div></div>`;
+}
+
+function taskHTML(t) {
+  const canFocus = focusedTasks().length < 3;
+  return `<div class="task-card${t.done ? ' done' : ''}${t.focused ? ' focused' : ''}">
+    <button class="check-btn${t.done ? ' checked' : ''}" data-id="${t.id}"></button>
+    <span class="task-name">${t.name}</span>
+    ${dueBadge(t.due)}
+    <span class="tag tag-${t.tag}">${t.tag}</span>
+    <span class="priority-dot p-${t.priority}"></span>
+    <button class="focus-btn${t.focused ? ' pinned' : ''}" data-id="${t.id}" title="${t.focused ? 'Remove from focus' : 'Add to focus'}">${t.focused ? '◆' : '◇'}</button>
+    <button class="delete-btn" data-id="${t.id}">×</button>
+  </div>`;
+}
+
+function renderTasks() {
+  const container = document.getElementById('task-container');
+  const list = sorted(filtered());
+  if (!list.length) { container.innerHTML = '<div class="empty">No tasks here.</div>'; return; }
+  const active = list.filter(t => !t.done), done = list.filter(t => t.done);
+  let html = '';
+  if (active.length) html += `<div class="section-label">Active</div><div class="task-list">${active.map(taskHTML).join('')}</div>`;
+  if (done.length) html += `<div class="section-label" style="margin-top:1.25rem">Completed</div><div class="task-list">${done.map(taskHTML).join('')}</div>`;
+  container.innerHTML = html;
+  container.querySelectorAll('.check-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { done: !t.done }); }));
+  container.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', () => { deleteTask(b.dataset.id); }));
+  container.querySelectorAll('.focus-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (!t || (!t.focused && focusedTasks().length >= 3)) return; updateTask(t.id, { focused: !t.focused }); }));
+}
+
+function render() { renderStats(); renderTasks(); }
+
+function renderFocus() {
+  const focused = focusedTasks();
+  let shtml = '';
+  for (let i = 0; i < 3; i++) {
+    const t = focused[i];
+    if (t) {
+      shtml += `<div class="focus-slot filled${t.done ? ' slot-done' : ''}">
+        <span class="slot-num">${i+1}</span>
+        <button class="check-btn${t.done ? ' checked' : ''}" data-id="${t.id}" style="flex-shrink:0"></button>
+        <span class="slot-name${t.done ? ' slot-done' : ''}">${t.name}</span>
+        ${dueBadge(t.due)}
+        <span class="tag tag-${t.tag}">${t.tag}</span>
+        <button class="remove-focus" data-id="${t.id}">×</button>
+      </div>`;
+    } else {
+      shtml += `<div class="focus-slot"><span class="slot-num">${i+1}</span><span class="slot-placeholder">Pick a task below…</span></div>`;
+    }
+  }
+  document.getElementById('focus-slots').innerHTML = shtml;
+  document.querySelectorAll('#focus-slots .check-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { done: !t.done }).then(() => renderFocus()); }));
+  document.querySelectorAll('.remove-focus').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { focused: false }).then(() => renderFocus()); }));
+
+  const done = focused.filter(t => t.done).length;
+  const pct = focused.length ? Math.round((done / focused.length) * 100) : 0;
+  document.getElementById('focus-progress').innerHTML = focused.length ? `
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-lbl">${done} of ${focused.length} done${pct === 100 ? ' — great work today!' : ''}</div>` : '';
+
+  const available = tasks.filter(t => !t.focused && !t.done).sort((a, b) => PORD[a.priority] - PORD[b.priority]);
+  const canAdd = focused.length < 3;
+  const pick = document.getElementById('pick-list');
+  if (!available.length) { pick.innerHTML = '<div class="empty" style="padding:1rem 0">No more active tasks.</div>'; return; }
+  pick.innerHTML = available.map(t => `
+    <div class="pick-card${!canAdd ? ' maxed' : ''}" data-id="${t.id}">
+      <span class="task-name">${t.name}</span>
+      ${dueBadge(t.due)}
+      <span class="tag tag-${t.tag}">${t.tag}</span>
+      <span class="priority-dot p-${t.priority}"></span>
+    </div>`).join('');
+  pick.querySelectorAll('.pick-card:not(.maxed)').forEach(c => c.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === c.dataset.id); if (t) updateTask(t.id, { focused: true }).then(() => renderFocus()); }));
+}
+
+function getSampleTasks() {
+  return [
+    { id: '1', name: 'Review Q2 budget report', tag: 'work', priority: 'high', done: false, focused: true, due: null, created_at: new Date(Date.now()-5000).toISOString() },
+    { id: '2', name: 'Schedule dentist appointment', tag: 'personal', priority: 'medium', done: false, focused: false, due: null, created_at: new Date(Date.now()-4000).toISOString() },
+    { id: '3', name: 'Prep slides for team sync', tag: 'work', priority: 'medium', done: false, focused: true, due: todayStr, created_at: new Date(Date.now()-3000).toISOString() },
+    { id: '4', name: 'Finish reading book', tag: 'personal', priority: 'low', done: false, focused: false, due: null, created_at: new Date(Date.now()-2000).toISOString() },
+    { id: '5', name: 'Follow up with Sarah re: project', tag: 'work', priority: 'high', done: true, focused: false, due: null, created_at: new Date(Date.now()-1000).toISOString() },
+  ];
+}
+
+loadTasks();
+</script>
+</body>
+</html>
