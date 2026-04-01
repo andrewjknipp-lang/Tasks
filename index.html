@@ -38,11 +38,6 @@
   body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
   .app { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 
-  .config-banner { background: #FAEEDA; border: 0.5px solid #EF9F27; border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 1.5rem; font-size: 13px; color: #633806; line-height: 1.6; }
-  .config-banner strong { font-weight: 500; display: block; margin-bottom: 4px; }
-  .config-banner code { background: rgba(0,0,0,0.08); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
-  .config-banner.hidden { display: none; }
-
   .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 12px; flex-wrap: wrap; }
   .top-left { display: flex; align-items: center; gap: 10px; }
   .app-title { font-size: 16px; font-weight: 500; }
@@ -169,11 +164,6 @@
 <body>
 <div class="app">
 
-  <div class="config-banner" id="config-banner">
-    <strong>Setup required — replace the two placeholders in this file:</strong>
-    Find <code>YOUR_SUPABASE_URL</code> and <code>YOUR_SUPABASE_ANON_KEY</code> near the bottom of this file and replace them with your values from Supabase → Project Settings → API.
-  </div>
-
   <div class="top-bar">
     <div class="top-left">
       <span class="app-title">Tasks</span>
@@ -230,13 +220,11 @@
 
 </div>
 <script>
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://mfgdsuukbowxrfbdjfog.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1mZ2RzdXVrYm93eHJmYmRqZm9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNTc4OTksImV4cCI6MjA5MDYzMzg5OX0.MZLU0O-XrHzCf7erdkRj6QkBpM4HxPECkZLnfFG0-xM';
 
 const PORD = { high: 0, medium: 1, low: 2 };
-const isConfigured = SUPABASE_URL !== 'YOUR_SUPABASE_URL';
-const db = isConfigured ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-if (isConfigured) document.getElementById('config-banner').classList.add('hidden');
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const now = new Date();
 const todayStr = now.toISOString().slice(0, 10);
@@ -257,7 +245,6 @@ function setStatus(msg, cls) {
 }
 
 async function loadTasks() {
-  if (!isConfigured) { tasks = getSampleTasks(); render(); return; }
   setStatus('Syncing…', 'syncing');
   const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: false });
   if (error) { setStatus('Sync error', 'error'); return; }
@@ -268,7 +255,6 @@ async function loadTasks() {
 }
 
 async function createTask(t) {
-  if (!isConfigured) { tasks.unshift({ ...t, id: Date.now() }); render(); return; }
   setStatus('Saving…', 'syncing');
   const { data, error } = await db.from('tasks').insert([t]).select().single();
   if (error) { setStatus('Save failed', 'error'); return; }
@@ -278,7 +264,6 @@ async function createTask(t) {
 }
 
 async function updateTask(id, changes) {
-  if (!isConfigured) { const t = tasks.find(t => t.id === id); if (t) Object.assign(t, changes); render(); return; }
   setStatus('Saving…', 'syncing');
   const { error } = await db.from('tasks').update(changes).eq('id', id);
   if (error) { setStatus('Save failed', 'error'); return; }
@@ -289,7 +274,6 @@ async function updateTask(id, changes) {
 }
 
 async function deleteTask(id) {
-  if (!isConfigured) { tasks = tasks.filter(t => t.id !== id); render(); return; }
   const { error } = await db.from('tasks').delete().eq('id', id);
   if (error) { setStatus('Delete failed', 'error'); return; }
   tasks = tasks.filter(t => t.id !== id);
@@ -301,20 +285,18 @@ async function checkDailyReset() {
   if (lastReset === todayStr) return;
   const focused = tasks.filter(t => t.focused);
   if (!focused.length) { localStorage.setItem('focus_reset_date', todayStr); return; }
-  if (isConfigured) await db.from('tasks').update({ focused: false }).eq('focused', true);
+  await db.from('tasks').update({ focused: false }).eq('focused', true);
   tasks.forEach(t => t.focused = false);
   localStorage.setItem('focus_reset_date', todayStr);
 }
 
-if (isConfigured) {
-  db.channel('tasks-changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, payload => {
-      if (payload.eventType === 'INSERT') { if (!tasks.find(t => t.id === payload.new.id)) tasks.unshift(payload.new); }
-      else if (payload.eventType === 'UPDATE') { const i = tasks.findIndex(t => t.id === payload.new.id); if (i > -1) tasks[i] = payload.new; }
-      else if (payload.eventType === 'DELETE') { tasks = tasks.filter(t => t.id !== payload.old.id); }
-      if (currentView === 'focus') renderFocus(); else render();
-    }).subscribe();
-}
+db.channel('tasks-changes')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, payload => {
+    if (payload.eventType === 'INSERT') { if (!tasks.find(t => t.id === payload.new.id)) tasks.unshift(payload.new); }
+    else if (payload.eventType === 'UPDATE') { const i = tasks.findIndex(t => t.id === payload.new.id); if (i > -1) tasks[i] = payload.new; }
+    else if (payload.eventType === 'DELETE') { tasks = tasks.filter(t => t.id !== payload.old.id); }
+    if (currentView === 'focus') renderFocus(); else render();
+  }).subscribe();
 
 document.querySelectorAll('.view-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -467,16 +449,6 @@ function renderFocus() {
       <span class="priority-dot p-${t.priority}"></span>
     </div>`).join('');
   pick.querySelectorAll('.pick-card:not(.maxed)').forEach(c => c.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === c.dataset.id); if (t) updateTask(t.id, { focused: true }).then(() => renderFocus()); }));
-}
-
-function getSampleTasks() {
-  return [
-    { id: '1', name: 'Review Q2 budget report', tag: 'work', priority: 'high', done: false, focused: true, due: null, created_at: new Date(Date.now()-5000).toISOString() },
-    { id: '2', name: 'Schedule dentist appointment', tag: 'personal', priority: 'medium', done: false, focused: false, due: null, created_at: new Date(Date.now()-4000).toISOString() },
-    { id: '3', name: 'Prep slides for team sync', tag: 'work', priority: 'medium', done: false, focused: true, due: todayStr, created_at: new Date(Date.now()-3000).toISOString() },
-    { id: '4', name: 'Finish reading book', tag: 'personal', priority: 'low', done: false, focused: false, due: null, created_at: new Date(Date.now()-2000).toISOString() },
-    { id: '5', name: 'Follow up with Sarah re: project', tag: 'work', priority: 'high', done: true, focused: false, due: null, created_at: new Date(Date.now()-1000).toISOString() },
-  ];
 }
 
 loadTasks();
