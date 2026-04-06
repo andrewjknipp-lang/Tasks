@@ -7,34 +7,20 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #ffffff;
-    --bg-secondary: #f5f5f3;
-    --bg-tertiary: #eeede9;
-    --text: #1a1a1a;
-    --text-secondary: #6b6b6b;
-    --text-tertiary: #9a9a9a;
-    --border: rgba(0,0,0,0.1);
-    --border-strong: rgba(0,0,0,0.2);
-    --radius-md: 8px;
-    --radius-lg: 12px;
+    --bg: #ffffff; --bg-secondary: #f5f5f3; --bg-tertiary: #eeede9;
+    --text: #1a1a1a; --text-secondary: #6b6b6b; --text-tertiary: #9a9a9a;
+    --border: rgba(0,0,0,0.1); --border-strong: rgba(0,0,0,0.2);
+    --radius-md: 8px; --radius-lg: 12px;
     --font: -apple-system, 'Helvetica Neue', Arial, sans-serif;
   }
-
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1a1a1a;
-      --bg-secondary: #242424;
-      --bg-tertiary: #2e2e2e;
-      --text: #f0f0f0;
-      --text-secondary: #a0a0a0;
-      --text-tertiary: #666;
-      --border: rgba(255,255,255,0.1);
-      --border-strong: rgba(255,255,255,0.2);
+      --bg: #1a1a1a; --bg-secondary: #242424; --bg-tertiary: #2e2e2e;
+      --text: #f0f0f0; --text-secondary: #a0a0a0; --text-tertiary: #666;
+      --border: rgba(255,255,255,0.1); --border-strong: rgba(255,255,255,0.2);
     }
   }
-
   body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
   .app { max-width: 700px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 
@@ -44,7 +30,6 @@
   .sync-status { font-size: 11px; color: var(--text-tertiary); }
   .sync-status.syncing { color: #EF9F27; }
   .sync-status.error { color: #E24B4A; }
-
   .view-toggle { display: flex; gap: 3px; background: var(--bg-secondary); border-radius: var(--radius-md); padding: 3px; flex-shrink: 0; }
   .view-btn { font-size: 12px; padding: 5px 14px; border-radius: 6px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; font-weight: 500; transition: all 0.15s; }
   .view-btn.active { background: var(--bg); color: var(--text); border: 0.5px solid var(--border); }
@@ -56,15 +41,15 @@
   .stat-num.overdue { color: #E24B4A; }
 
   .add-bar { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
-  .add-bar input[type="text"] { flex: 2; min-width: 160px; }
-  .add-bar input[type="date"] { flex: 1; min-width: 130px; }
-  input[type="text"], input[type="date"], select {
+  .add-bar input[type="text"] { flex: 2; min-width: 140px; }
+  .add-bar input[type="date"] { flex: 1; min-width: 120px; }
+  input[type="text"], input[type="date"], select, textarea {
     font-family: var(--font); font-size: 14px;
     border: 0.5px solid var(--border-strong); border-radius: var(--radius-md);
     background: var(--bg); color: var(--text);
     padding: 0 12px; height: 38px; outline: none; transition: border-color 0.15s;
   }
-  input:focus, select:focus { border-color: var(--text-secondary); }
+  input:focus, select:focus, textarea:focus { border-color: var(--text-secondary); }
   select { cursor: pointer; }
 
   button {
@@ -78,6 +63,19 @@
   button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
   button.primary:hover { opacity: 0.85; }
 
+  /* Voice button */
+  .mic-btn { width: 38px; height: 38px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: var(--radius-md); font-size: 16px; }
+  .mic-btn.listening { background: #FCEBEB; border-color: #E24B4A; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  /* Voice confirm bar */
+  .voice-confirm { display: none; gap: 8px; margin-bottom: 1rem; align-items: center; padding: 10px 14px; background: var(--bg-secondary); border-radius: var(--radius-md); border: 0.5px solid var(--border-strong); flex-wrap: wrap; }
+  .voice-confirm.visible { display: flex; }
+  .voice-confirm-text { flex: 1; font-size: 14px; min-width: 120px; border: 0.5px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); color: var(--text); padding: 0 10px; height: 34px; outline: none; }
+  .voice-confirm-text:focus { border-color: var(--text-secondary); }
+  .voice-confirm-actions { display: flex; gap: 6px; }
+  .voice-confirm-actions button { height: 34px; font-size: 12px; padding: 0 12px; }
+
   .filters { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
   .filter-btn { font-size: 12px; padding: 4px 12px; height: auto; border-radius: 99px; color: var(--text-secondary); }
   .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -87,10 +85,12 @@
   .section-label:first-of-type { margin-top: 0; }
   .task-list { display: flex; flex-direction: column; gap: 5px; }
 
-  .task-card { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); transition: border-color 0.15s; }
+  /* Task card */
+  .task-card { border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); transition: border-color 0.15s; overflow: hidden; }
   .task-card:hover { border-color: var(--border-strong); }
-  .task-card.done { opacity: 0.4; }
   .task-card.focused { border-color: var(--border-strong); }
+  .task-main { display: flex; align-items: center; gap: 10px; padding: 11px 13px; cursor: pointer; }
+  .task-card.done .task-main { opacity: 0.4; }
 
   .check-btn { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.15s; }
   .check-btn.checked { background: var(--text); border-color: var(--text); }
@@ -113,12 +113,33 @@
   .due-soon { background: #FAEEDA; color: #633806; }
   .due-overdue { background: #FCEBEB; color: #791F1F; }
 
+  .expand-btn { font-size: 11px; background: none; border: none; height: auto; padding: 2px 4px; cursor: pointer; color: var(--text-tertiary); flex-shrink: 0; opacity: 0; transition: opacity 0.15s; line-height: 1; }
+  .task-main:hover .expand-btn { opacity: 1; }
+  .expand-btn.has-subtasks { opacity: 1; }
+
   .focus-btn { font-size: 12px; background: none; border: none; height: auto; padding: 2px; cursor: pointer; color: var(--text-tertiary); flex-shrink: 0; opacity: 0; transition: opacity 0.15s; }
-  .task-card:hover .focus-btn { opacity: 1; }
+  .task-main:hover .focus-btn { opacity: 1; }
   .focus-btn.pinned { opacity: 1; color: var(--text); }
 
   .delete-btn { opacity: 0; font-size: 18px; background: none; border: none; height: auto; padding: 0 2px; cursor: pointer; color: var(--text-tertiary); transition: opacity 0.15s; line-height: 1; }
-  .task-card:hover .delete-btn { opacity: 1; }
+  .task-main:hover .delete-btn { opacity: 1; }
+
+  /* Subtasks panel */
+  .subtasks-panel { display: none; border-top: 0.5px solid var(--border); padding: 10px 13px 12px 41px; background: var(--bg-secondary); }
+  .subtasks-panel.open { display: block; }
+  .subtask-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .subtask-row { display: flex; align-items: center; gap: 8px; }
+  .subtask-check { width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.15s; }
+  .subtask-check.checked { background: var(--text); border-color: var(--text); }
+  .subtask-check.checked::after { content: ''; display: block; width: 3px; height: 6px; border: 1.5px solid var(--bg); border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+  .subtask-name { flex: 1; font-size: 13px; color: var(--text-secondary); }
+  .subtask-name.done { text-decoration: line-through; color: var(--text-tertiary); }
+  .subtask-del { opacity: 0; font-size: 14px; background: none; border: none; height: auto; padding: 0 2px; cursor: pointer; color: var(--text-tertiary); line-height: 1; }
+  .subtask-row:hover .subtask-del { opacity: 1; }
+  .subtask-progress { font-size: 11px; color: var(--text-tertiary); margin-bottom: 6px; }
+  .subtask-add-row { display: flex; gap: 6px; margin-top: 4px; }
+  .subtask-input { flex: 1; height: 32px; font-size: 13px; padding: 0 10px; }
+  .subtask-add-btn { height: 32px; font-size: 12px; padding: 0 12px; }
 
   .empty { text-align: center; padding: 2.5rem 0; color: var(--text-tertiary); font-size: 14px; }
   .loading { text-align: center; padding: 2.5rem 0; color: var(--text-tertiary); font-size: 14px; }
@@ -126,15 +147,14 @@
   .view { display: none; }
   .view.active { display: block; }
 
+  /* Focus view */
   .focus-header { margin-bottom: 1.5rem; }
   .focus-date-lbl { font-size: 13px; color: var(--text-tertiary); margin-bottom: 4px; }
   .focus-title { font-size: 22px; font-weight: 500; }
   .focus-sub { font-size: 13px; color: var(--text-tertiary); margin-top: 4px; }
-
   .reset-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 0.5px solid var(--border); border-radius: var(--radius-md); background: var(--bg-secondary); margin-bottom: 1.25rem; }
   .reset-bar span { font-size: 12px; color: var(--text-secondary); }
   .reset-bar button { height: 30px; font-size: 12px; padding: 0 12px; }
-
   .focus-slots { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
   .focus-slot { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); min-height: 54px; }
   .focus-slot.filled { border-color: var(--border-strong); }
@@ -145,12 +165,10 @@
   .slot-done .slot-name { text-decoration: line-through; color: var(--text-tertiary); }
   .remove-focus { font-size: 14px; background: none; border: none; height: auto; padding: 0; cursor: pointer; color: var(--text-tertiary); opacity: 0; transition: opacity 0.15s; }
   .focus-slot:hover .remove-focus { opacity: 1; }
-
   .progress-wrap { margin-bottom: 1.5rem; }
   .progress-track { height: 3px; background: var(--bg-tertiary); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
   .progress-fill { height: 100%; background: var(--text); border-radius: 99px; transition: width 0.3s; }
   .progress-lbl { font-size: 12px; color: var(--text-tertiary); }
-
   .pick-list { display: flex; flex-direction: column; gap: 5px; }
   .pick-card { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); cursor: pointer; transition: border-color 0.15s; }
   .pick-card:hover { border-color: var(--border-strong); }
@@ -158,6 +176,7 @@
 
   @media (max-width: 480px) {
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .add-bar input[type="date"] { min-width: 100px; }
   }
 </style>
 </head>
@@ -177,13 +196,24 @@
 
   <div class="view active" id="view-all">
     <div class="stats" id="stats"></div>
+
     <div class="add-bar">
       <input type="text" id="task-input" placeholder="Add a task… (press Enter)" autocomplete="off" />
       <input type="date" id="due-input" title="Due date (optional)" />
       <select id="tag-select"><option value="work">Work</option><option value="personal">Personal</option></select>
       <select id="priority-select"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+      <button class="mic-btn" id="mic-btn" title="Add task by voice">🎤</button>
       <button class="primary" id="add-btn">Add</button>
     </div>
+
+    <div class="voice-confirm" id="voice-confirm">
+      <input type="text" class="voice-confirm-text" id="voice-text" placeholder="Heard…" />
+      <div class="voice-confirm-actions">
+        <button id="voice-save-btn" class="primary">Save task</button>
+        <button id="voice-cancel-btn">Cancel</button>
+      </div>
+    </div>
+
     <div class="filters">
       <button class="filter-btn active" data-filter="all">All</button>
       <button class="filter-btn" data-filter="work">Work</button>
@@ -233,10 +263,13 @@ const months = ['January','February','March','April','May','June','July','August
 document.getElementById('focus-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
 
 let tasks = [];
+let subtasksMap = {};
+let expandedTasks = new Set();
 let activeFilter = 'all';
 let activeSort = 'added';
 let currentView = 'all';
 
+// ── STATUS ──────────────────────────────────────────────────────────
 function setStatus(msg, cls) {
   const el = document.getElementById('sync-status');
   el.textContent = msg;
@@ -244,11 +277,13 @@ function setStatus(msg, cls) {
   if (cls !== 'error' && msg) setTimeout(() => { el.textContent = ''; el.className = 'sync-status'; }, 2000);
 }
 
+// ── SUPABASE: TASKS ─────────────────────────────────────────────────
 async function loadTasks() {
   setStatus('Syncing…', 'syncing');
   const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: false });
   if (error) { setStatus('Sync error', 'error'); return; }
   tasks = data;
+  await loadSubtasks();
   checkDailyReset();
   setStatus('');
   render();
@@ -259,6 +294,7 @@ async function createTask(t) {
   const { data, error } = await db.from('tasks').insert([t]).select().single();
   if (error) { setStatus('Save failed', 'error'); return; }
   tasks.unshift(data);
+  subtasksMap[data.id] = [];
   setStatus('Saved');
   render();
 }
@@ -274,9 +310,11 @@ async function updateTask(id, changes) {
 }
 
 async function deleteTask(id) {
+  await db.from('subtasks').delete().eq('task_id', id);
   const { error } = await db.from('tasks').delete().eq('id', id);
   if (error) { setStatus('Delete failed', 'error'); return; }
   tasks = tasks.filter(t => t.id !== id);
+  delete subtasksMap[id];
   render();
 }
 
@@ -290,14 +328,46 @@ async function checkDailyReset() {
   localStorage.setItem('focus_reset_date', todayStr);
 }
 
+// ── SUPABASE: SUBTASKS ──────────────────────────────────────────────
+async function loadSubtasks() {
+  const { data, error } = await db.from('subtasks').select('*').order('created_at', { ascending: true });
+  if (error) return;
+  subtasksMap = {};
+  tasks.forEach(t => subtasksMap[t.id] = []);
+  data.forEach(s => { if (subtasksMap[s.task_id]) subtasksMap[s.task_id].push(s); });
+}
+
+async function addSubtask(taskId, name) {
+  const { data, error } = await db.from('subtasks').insert([{ task_id: taskId, name, done: false, created_at: new Date().toISOString() }]).select().single();
+  if (error) { setStatus('Save failed', 'error'); return; }
+  if (!subtasksMap[taskId]) subtasksMap[taskId] = [];
+  subtasksMap[taskId].push(data);
+  renderTasks();
+}
+
+async function toggleSubtask(taskId, subtaskId, done) {
+  await db.from('subtasks').update({ done }).eq('id', subtaskId);
+  const s = subtasksMap[taskId]?.find(s => s.id === subtaskId);
+  if (s) s.done = done;
+  renderTasks();
+}
+
+async function deleteSubtask(taskId, subtaskId) {
+  await db.from('subtasks').delete().eq('id', subtaskId);
+  if (subtasksMap[taskId]) subtasksMap[taskId] = subtasksMap[taskId].filter(s => s.id !== subtaskId);
+  renderTasks();
+}
+
+// ── REALTIME ────────────────────────────────────────────────────────
 db.channel('tasks-changes')
   .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, payload => {
-    if (payload.eventType === 'INSERT') { if (!tasks.find(t => t.id === payload.new.id)) tasks.unshift(payload.new); }
+    if (payload.eventType === 'INSERT') { if (!tasks.find(t => t.id === payload.new.id)) { tasks.unshift(payload.new); subtasksMap[payload.new.id] = []; } }
     else if (payload.eventType === 'UPDATE') { const i = tasks.findIndex(t => t.id === payload.new.id); if (i > -1) tasks[i] = payload.new; }
-    else if (payload.eventType === 'DELETE') { tasks = tasks.filter(t => t.id !== payload.old.id); }
+    else if (payload.eventType === 'DELETE') { tasks = tasks.filter(t => t.id !== payload.old.id); delete subtasksMap[payload.old.id]; }
     if (currentView === 'focus') renderFocus(); else render();
   }).subscribe();
 
+// ── VIEW SWITCHING ──────────────────────────────────────────────────
 document.querySelectorAll('.view-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
@@ -309,6 +379,7 @@ document.querySelectorAll('.view-btn').forEach(btn => {
   });
 });
 
+// ── ADD TASK ────────────────────────────────────────────────────────
 document.getElementById('add-btn').addEventListener('click', addTask);
 document.getElementById('task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
 document.getElementById('sort-select').addEventListener('change', e => { activeSort = e.target.value; render(); });
@@ -326,9 +397,9 @@ document.getElementById('reset-btn').addEventListener('click', async () => {
   renderFocus();
 });
 
-function addTask() {
+function addTask(nameOverride) {
   const input = document.getElementById('task-input');
-  const name = input.value.trim();
+  const name = nameOverride || input.value.trim();
   if (!name) return;
   const due = document.getElementById('due-input').value;
   createTask({ name, tag: document.getElementById('tag-select').value, priority: document.getElementById('priority-select').value, done: false, focused: false, due: due || null, created_at: new Date().toISOString() });
@@ -337,6 +408,71 @@ function addTask() {
   input.focus();
 }
 
+// ── VOICE INPUT ─────────────────────────────────────────────────────
+const micBtn = document.getElementById('mic-btn');
+const voiceConfirm = document.getElementById('voice-confirm');
+const voiceText = document.getElementById('voice-text');
+let recognition = null;
+let listening = false;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!SpeechRecognition) {
+  micBtn.title = 'Voice input not supported in this browser';
+  micBtn.style.opacity = '0.4';
+  micBtn.disabled = true;
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    voiceText.value = transcript;
+    voiceConfirm.classList.add('visible');
+    voiceText.focus();
+    stopListening();
+  };
+  recognition.onerror = () => stopListening();
+  recognition.onend = () => stopListening();
+
+  micBtn.addEventListener('click', () => {
+    if (listening) { stopListening(); return; }
+    startListening();
+  });
+}
+
+function startListening() {
+  listening = true;
+  micBtn.classList.add('listening');
+  micBtn.title = 'Listening… tap to stop';
+  recognition.start();
+}
+function stopListening() {
+  listening = false;
+  micBtn.classList.remove('listening');
+  micBtn.title = 'Add task by voice';
+  try { recognition.stop(); } catch(e) {}
+}
+
+document.getElementById('voice-save-btn').addEventListener('click', () => {
+  const name = voiceText.value.trim();
+  if (!name) return;
+  addTask(name);
+  voiceConfirm.classList.remove('visible');
+  voiceText.value = '';
+});
+document.getElementById('voice-cancel-btn').addEventListener('click', () => {
+  voiceConfirm.classList.remove('visible');
+  voiceText.value = '';
+});
+voiceText.addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('voice-save-btn').click();
+  if (e.key === 'Escape') document.getElementById('voice-cancel-btn').click();
+});
+
+// ── HELPERS ─────────────────────────────────────────────────────────
 function dueBadge(due) {
   if (!due) return '';
   const diff = Math.round((new Date(due + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
@@ -369,6 +505,7 @@ function sorted(arr) {
   return a;
 }
 
+// ── RENDER: STATS ────────────────────────────────────────────────────
 function renderStats() {
   const total = tasks.length, done = tasks.filter(t => t.done).length;
   const high = tasks.filter(t => t.priority === 'high' && !t.done).length;
@@ -380,19 +517,45 @@ function renderStats() {
     <div class="stat"><div class="stat-num">${done}</div><div class="stat-lbl">Completed</div></div>`;
 }
 
+// ── RENDER: TASK HTML ────────────────────────────────────────────────
 function taskHTML(t) {
-  const canFocus = focusedTasks().length < 3;
-  return `<div class="task-card${t.done ? ' done' : ''}${t.focused ? ' focused' : ''}">
-    <button class="check-btn${t.done ? ' checked' : ''}" data-id="${t.id}"></button>
-    <span class="task-name">${t.name}</span>
-    ${dueBadge(t.due)}
-    <span class="tag tag-${t.tag}">${t.tag}</span>
-    <span class="priority-dot p-${t.priority}"></span>
-    <button class="focus-btn${t.focused ? ' pinned' : ''}" data-id="${t.id}" title="${t.focused ? 'Remove from focus' : 'Add to focus'}">${t.focused ? '◆' : '◇'}</button>
-    <button class="delete-btn" data-id="${t.id}">×</button>
+  const subs = subtasksMap[t.id] || [];
+  const subsDone = subs.filter(s => s.done).length;
+  const hasSubs = subs.length > 0;
+  const isExpanded = expandedTasks.has(t.id);
+  const expandIcon = hasSubs ? (isExpanded ? '▾' : '▸') : '▸';
+  const subProgress = hasSubs ? `<span class="subtask-progress">${subsDone}/${subs.length} steps done</span>` : '';
+
+  const subsHTML = subs.map(s => `
+    <div class="subtask-row">
+      <button class="subtask-check${s.done ? ' checked' : ''}" data-tid="${t.id}" data-sid="${s.id}"></button>
+      <span class="subtask-name${s.done ? ' done' : ''}">${s.name}</span>
+      <button class="subtask-del" data-tid="${t.id}" data-sid="${s.id}">×</button>
+    </div>`).join('');
+
+  return `<div class="task-card${t.done ? ' done' : ''}${t.focused ? ' focused' : ''}" data-id="${t.id}">
+    <div class="task-main">
+      <button class="check-btn${t.done ? ' checked' : ''}" data-id="${t.id}"></button>
+      <span class="task-name">${t.name}</span>
+      ${dueBadge(t.due)}
+      <span class="tag tag-${t.tag}">${t.tag}</span>
+      <span class="priority-dot p-${t.priority}"></span>
+      <button class="expand-btn${hasSubs ? ' has-subtasks' : ''}" data-id="${t.id}" title="Subtasks">${expandIcon}</button>
+      <button class="focus-btn${t.focused ? ' pinned' : ''}" data-id="${t.id}">${t.focused ? '◆' : '◇'}</button>
+      <button class="delete-btn" data-id="${t.id}">×</button>
+    </div>
+    <div class="subtasks-panel${isExpanded ? ' open' : ''}" data-id="${t.id}">
+      ${subProgress}
+      <div class="subtask-list">${subsHTML}</div>
+      <div class="subtask-add-row">
+        <input type="text" class="subtask-input" data-tid="${t.id}" placeholder="Add a step…" />
+        <button class="subtask-add-btn" data-tid="${t.id}">Add</button>
+      </div>
+    </div>
   </div>`;
 }
 
+// ── RENDER: TASK LIST ────────────────────────────────────────────────
 function renderTasks() {
   const container = document.getElementById('task-container');
   const list = sorted(filtered());
@@ -402,13 +565,78 @@ function renderTasks() {
   if (active.length) html += `<div class="section-label">Active</div><div class="task-list">${active.map(taskHTML).join('')}</div>`;
   if (done.length) html += `<div class="section-label" style="margin-top:1.25rem">Completed</div><div class="task-list">${done.map(taskHTML).join('')}</div>`;
   container.innerHTML = html;
-  container.querySelectorAll('.check-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { done: !t.done }); }));
-  container.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', () => { deleteTask(b.dataset.id); }));
-  container.querySelectorAll('.focus-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (!t || (!t.focused && focusedTasks().length >= 3)) return; updateTask(t.id, { focused: !t.focused }); }));
+
+  // Task check
+  container.querySelectorAll('.check-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const t = tasks.find(t => String(t.id) === b.dataset.id);
+    if (t) updateTask(t.id, { done: !t.done });
+  }));
+
+  // Delete task
+  container.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    deleteTask(b.dataset.id);
+  }));
+
+  // Focus toggle
+  container.querySelectorAll('.focus-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const t = tasks.find(t => String(t.id) === b.dataset.id);
+    if (!t || (!t.focused && focusedTasks().length >= 3)) return;
+    updateTask(t.id, { focused: !t.focused });
+  }));
+
+  // Expand subtasks
+  container.querySelectorAll('.expand-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = b.dataset.id;
+    if (expandedTasks.has(id)) expandedTasks.delete(id); else expandedTasks.add(id);
+    renderTasks();
+  }));
+
+  // Also expand by clicking task name area
+  container.querySelectorAll('.task-main').forEach(row => {
+    row.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      const id = row.closest('.task-card').dataset.id;
+      if (expandedTasks.has(id)) expandedTasks.delete(id); else expandedTasks.add(id);
+      renderTasks();
+    });
+  });
+
+  // Subtask check
+  container.querySelectorAll('.subtask-check').forEach(b => b.addEventListener('click', () => {
+    toggleSubtask(b.dataset.tid, b.dataset.sid, !b.classList.contains('checked'));
+  }));
+
+  // Subtask delete
+  container.querySelectorAll('.subtask-del').forEach(b => b.addEventListener('click', () => {
+    deleteSubtask(b.dataset.tid, b.dataset.sid);
+  }));
+
+  // Subtask add
+  container.querySelectorAll('.subtask-add-btn').forEach(b => b.addEventListener('click', () => {
+    const input = container.querySelector(`.subtask-input[data-tid="${b.dataset.tid}"]`);
+    const name = input.value.trim();
+    if (!name) return;
+    addSubtask(b.dataset.tid, name);
+    input.value = '';
+  }));
+  container.querySelectorAll('.subtask-input').forEach(input => {
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const name = input.value.trim();
+      if (!name) return;
+      addSubtask(input.dataset.tid, name);
+      input.value = '';
+    });
+  });
 }
 
 function render() { renderStats(); renderTasks(); }
 
+// ── RENDER: FOCUS ────────────────────────────────────────────────────
 function renderFocus() {
   const focused = focusedTasks();
   let shtml = '';
@@ -428,8 +656,14 @@ function renderFocus() {
     }
   }
   document.getElementById('focus-slots').innerHTML = shtml;
-  document.querySelectorAll('#focus-slots .check-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { done: !t.done }).then(() => renderFocus()); }));
-  document.querySelectorAll('.remove-focus').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { focused: false }).then(() => renderFocus()); }));
+  document.querySelectorAll('#focus-slots .check-btn').forEach(b => b.addEventListener('click', () => {
+    const t = tasks.find(t => String(t.id) === b.dataset.id);
+    if (t) updateTask(t.id, { done: !t.done }).then(() => renderFocus());
+  }));
+  document.querySelectorAll('.remove-focus').forEach(b => b.addEventListener('click', () => {
+    const t = tasks.find(t => String(t.id) === b.dataset.id);
+    if (t) updateTask(t.id, { focused: false }).then(() => renderFocus());
+  }));
 
   const done = focused.filter(t => t.done).length;
   const pct = focused.length ? Math.round((done / focused.length) * 100) : 0;
@@ -448,7 +682,10 @@ function renderFocus() {
       <span class="tag tag-${t.tag}">${t.tag}</span>
       <span class="priority-dot p-${t.priority}"></span>
     </div>`).join('');
-  pick.querySelectorAll('.pick-card:not(.maxed)').forEach(c => c.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === c.dataset.id); if (t) updateTask(t.id, { focused: true }).then(() => renderFocus()); }));
+  pick.querySelectorAll('.pick-card:not(.maxed)').forEach(c => c.addEventListener('click', () => {
+    const t = tasks.find(t => String(t.id) === c.dataset.id);
+    if (t) updateTask(t.id, { focused: true }).then(() => renderFocus());
+  }));
 }
 
 loadTasks();
