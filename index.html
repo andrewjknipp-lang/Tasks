@@ -40,7 +40,7 @@
   .stat-lbl { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
   .stat-num.overdue { color: #E24B4A; }
 
-  .add-bar { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .add-bar { display: flex; gap: 8px; margin-bottom: 0.75rem; flex-wrap: wrap; }
   .add-bar input[type="text"] { flex: 2; min-width: 140px; }
   .add-bar input[type="date"] { flex: 1; min-width: 120px; }
   input[type="text"], input[type="date"], select {
@@ -64,14 +64,17 @@
 
   .mic-btn { width: 38px; height: 38px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
   .mic-btn.listening { background: #FCEBEB; border-color: #E24B4A; animation: pulse 1s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
 
-  .voice-confirm { display: none; gap: 8px; margin-bottom: 1rem; align-items: center; padding: 10px 14px; background: var(--bg-secondary); border-radius: var(--radius-md); border: 0.5px solid var(--border-strong); flex-wrap: wrap; }
+  /* Voice confirm — now includes all fields */
+  .voice-confirm { display: none; flex-direction: column; gap: 8px; margin-bottom: 1rem; padding: 12px 14px; background: var(--bg-secondary); border-radius: var(--radius-lg); border: 0.5px solid var(--border-strong); }
   .voice-confirm.visible { display: flex; }
-  .voice-confirm-text { flex: 1; font-size: 14px; min-width: 120px; border: 0.5px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); color: var(--text); padding: 0 10px; height: 34px; outline: none; }
-  .voice-confirm-text:focus { border-color: var(--text-secondary); }
-  .voice-confirm-actions { display: flex; gap: 6px; }
-  .voice-confirm-actions button { height: 34px; font-size: 12px; padding: 0 12px; }
+  .voice-confirm-label { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary); }
+  .voice-confirm-text { width: 100%; height: 38px; font-size: 14px; padding: 0 12px; }
+  .voice-confirm-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .voice-confirm-row select, .voice-confirm-row input[type="date"] { flex: 1; min-width: 110px; }
+  .voice-confirm-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .voice-confirm-actions button { flex: 1; }
 
   .filters { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
   .filter-btn { font-size: 12px; padding: 4px 12px; height: auto; border-radius: 99px; color: var(--text-secondary); }
@@ -90,16 +93,15 @@
 
   .check-btn { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.15s; }
   .check-btn.checked { background: var(--text); border-color: var(--text); }
-  .check-btn.checked::after { content: ''; display: block; width: 4px; height: 7px; border: 1.5px solid var(--bg); border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+  .check-btn.checked::after { content:''; display:block; width:4px; height:7px; border:1.5px solid var(--bg); border-top:none; border-left:none; transform:rotate(45deg) translateY(-1px); }
 
   .task-name { flex: 1; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .task-card.done .task-name { text-decoration: line-through; color: var(--text-tertiary); }
 
-  /* Owner tags */
   .tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; flex-shrink: 0; }
-  .tag-andrew  { background: #E6F1FB; color: #0C447C; }
-  .tag-rose    { background: #FBEAF0; color: #72243E; }
-  .tag-shared  { background: #EAF3DE; color: #27500A; }
+  .tag-andrew { background: #E6F1FB; color: #0C447C; }
+  .tag-rose   { background: #FBEAF0; color: #72243E; }
+  .tag-shared { background: #EAF3DE; color: #27500A; }
 
   .priority-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   .p-high { background: #E24B4A; }
@@ -111,22 +113,28 @@
   .due-soon    { background: #FAEEDA; color: #633806; }
   .due-overdue { background: #FCEBEB; color: #791F1F; }
 
-  .expand-btn { font-size: 11px; background: none; border: none; height: auto; padding: 2px 4px; cursor: pointer; color: var(--text-tertiary); flex-shrink: 0; opacity: 0; transition: opacity 0.15s; line-height: 1; }
-  .task-main:hover .expand-btn { opacity: 1; }
-  .expand-btn.has-subtasks { opacity: 1; }
-  .focus-btn { font-size: 12px; background: none; border: none; height: auto; padding: 2px; cursor: pointer; color: var(--text-tertiary); flex-shrink: 0; opacity: 0; transition: opacity 0.15s; }
-  .task-main:hover .focus-btn { opacity: 1; }
-  .focus-btn.pinned { opacity: 1; color: var(--text); }
-  .delete-btn { opacity: 0; font-size: 18px; background: none; border: none; height: auto; padding: 0 2px; cursor: pointer; color: var(--text-tertiary); transition: opacity 0.15s; line-height: 1; }
-  .task-main:hover .delete-btn { opacity: 1; }
+  .icon-btn { font-size: 12px; background: none; border: none; height: auto; padding: 2px 4px; cursor: pointer; color: var(--text-tertiary); flex-shrink: 0; opacity: 0; transition: opacity 0.15s; line-height: 1; }
+  .task-main:hover .icon-btn { opacity: 1; }
+  .icon-btn.always { opacity: 1; }
+  .icon-btn.pinned { color: var(--text); }
 
+  /* Inline edit panel */
+  .edit-panel { display: none; border-top: 0.5px solid var(--border); padding: 12px 13px; background: var(--bg-secondary); }
+  .edit-panel.open { display: block; }
+  .edit-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .edit-name { width: 100%; height: 36px; font-size: 14px; margin-bottom: 8px; }
+  .edit-row select, .edit-row input[type="date"] { flex: 1; min-width: 110px; height: 34px; font-size: 13px; }
+  .edit-actions { display: flex; gap: 8px; }
+  .edit-actions button { flex: 1; height: 34px; font-size: 12px; padding: 0 12px; }
+
+  /* Subtasks panel */
   .subtasks-panel { display: none; border-top: 0.5px solid var(--border); padding: 10px 13px 12px 41px; background: var(--bg-secondary); }
   .subtasks-panel.open { display: block; }
   .subtask-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
   .subtask-row { display: flex; align-items: center; gap: 8px; }
   .subtask-check { width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.15s; }
   .subtask-check.checked { background: var(--text); border-color: var(--text); }
-  .subtask-check.checked::after { content: ''; display: block; width: 3px; height: 6px; border: 1.5px solid var(--bg); border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+  .subtask-check.checked::after { content:''; display:block; width:3px; height:6px; border:1.5px solid var(--bg); border-top:none; border-left:none; transform:rotate(45deg) translateY(-1px); }
   .subtask-name { flex: 1; font-size: 13px; color: var(--text-secondary); }
   .subtask-name.done { text-decoration: line-through; color: var(--text-tertiary); }
   .subtask-del { opacity: 0; font-size: 14px; background: none; border: none; height: auto; padding: 0 2px; cursor: pointer; color: var(--text-tertiary); line-height: 1; }
@@ -207,8 +215,23 @@
       <button class="primary" id="add-btn">Add</button>
     </div>
 
+    <!-- Voice confirm with all fields -->
     <div class="voice-confirm" id="voice-confirm">
-      <input type="text" class="voice-confirm-text" id="voice-text" placeholder="Heard…" />
+      <div class="voice-confirm-label">Confirm voice task</div>
+      <input type="text" class="voice-confirm-text" id="voice-text" placeholder="Task name…" />
+      <div class="voice-confirm-row">
+        <select id="voice-owner">
+          <option value="andrew">A — Andrew</option>
+          <option value="rose">R — Rose</option>
+          <option value="shared">Shared</option>
+        </select>
+        <select id="voice-priority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <input type="date" id="voice-due" title="Due date (optional)" />
+      </div>
       <div class="voice-confirm-actions">
         <button id="voice-save-btn" class="primary">Save task</button>
         <button id="voice-cancel-btn">Cancel</button>
@@ -268,10 +291,12 @@ document.getElementById('focus-date').textContent = `${days[now.getDay()]}, ${mo
 let tasks = [];
 let subtasksMap = {};
 let expandedTasks = new Set();
+let editingTaskId = null;
 let activeFilter = 'all';
 let activeSort = 'added';
 let currentView = 'all';
 
+// ── STATUS ───────────────────────────────────────────────────────
 function setStatus(msg, cls) {
   const el = document.getElementById('sync-status');
   el.textContent = msg;
@@ -279,6 +304,7 @@ function setStatus(msg, cls) {
   if (cls !== 'error' && msg) setTimeout(() => { el.textContent = ''; el.className = 'sync-status'; }, 2000);
 }
 
+// ── SUPABASE ─────────────────────────────────────────────────────
 async function loadTasks() {
   setStatus('Syncing…', 'syncing');
   const { data, error } = await db.from('tasks').select('*').order('created_at', { ascending: false });
@@ -316,6 +342,7 @@ async function deleteTask(id) {
   if (error) { setStatus('Delete failed', 'error'); return; }
   tasks = tasks.filter(t => t.id !== id);
   delete subtasksMap[id];
+  if (editingTaskId === id) editingTaskId = null;
   render();
 }
 
@@ -358,6 +385,7 @@ async function deleteSubtask(taskId, subtaskId) {
   renderTasks();
 }
 
+// ── REALTIME ─────────────────────────────────────────────────────
 db.channel('tasks-changes')
   .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, payload => {
     if (payload.eventType === 'INSERT') { if (!tasks.find(t => t.id === payload.new.id)) { tasks.unshift(payload.new); subtasksMap[payload.new.id] = []; } }
@@ -366,6 +394,7 @@ db.channel('tasks-changes')
     if (currentView === 'focus') renderFocus(); else render();
   }).subscribe();
 
+// ── VIEW SWITCHING ────────────────────────────────────────────────
 document.querySelectorAll('.view-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
@@ -377,6 +406,7 @@ document.querySelectorAll('.view-btn').forEach(btn => {
   });
 });
 
+// ── ADD TASK ──────────────────────────────────────────────────────
 document.getElementById('add-btn').addEventListener('click', () => addTask());
 document.getElementById('task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
 document.getElementById('sort-select').addEventListener('change', e => { activeSort = e.target.value; render(); });
@@ -394,25 +424,18 @@ document.getElementById('reset-btn').addEventListener('click', async () => {
   renderFocus();
 });
 
-function addTask(nameOverride) {
+function addTask(nameOverride, ownerOverride, priorityOverride, dueOverride) {
   const input = document.getElementById('task-input');
   const name = nameOverride || input.value.trim();
   if (!name) return;
-  const due = document.getElementById('due-input').value;
-  createTask({
-    name,
-    tag: document.getElementById('owner-select').value,
-    priority: document.getElementById('priority-select').value,
-    done: false, focused: false,
-    due: due || null,
-    created_at: new Date().toISOString()
-  });
-  input.value = '';
-  document.getElementById('due-input').value = '';
-  input.focus();
+  const due = dueOverride !== undefined ? dueOverride : document.getElementById('due-input').value;
+  const owner = ownerOverride || document.getElementById('owner-select').value;
+  const priority = priorityOverride || document.getElementById('priority-select').value;
+  createTask({ name, tag: owner, priority, done: false, focused: false, due: due || null, created_at: new Date().toISOString() });
+  if (!nameOverride) { input.value = ''; document.getElementById('due-input').value = ''; input.focus(); }
 }
 
-// Voice
+// ── VOICE ─────────────────────────────────────────────────────────
 const micBtn = document.getElementById('mic-btn');
 const voiceConfirm = document.getElementById('voice-confirm');
 const voiceText = document.getElementById('voice-text');
@@ -428,26 +451,45 @@ if (!SpeechRecognition) {
   recognition.lang = 'en-US';
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
-  recognition.onresult = e => { voiceText.value = e.results[0][0].transcript; voiceConfirm.classList.add('visible'); voiceText.focus(); stopListening(); };
+  recognition.onresult = e => {
+    voiceText.value = e.results[0][0].transcript;
+    // Mirror current add-bar selections as defaults
+    document.getElementById('voice-owner').value = document.getElementById('owner-select').value;
+    document.getElementById('voice-priority').value = document.getElementById('priority-select').value;
+    document.getElementById('voice-due').value = document.getElementById('due-input').value;
+    voiceConfirm.classList.add('visible');
+    voiceText.focus();
+    stopListening();
+  };
   recognition.onerror = () => stopListening();
   recognition.onend = () => stopListening();
   micBtn.addEventListener('click', () => { listening ? stopListening() : startListening(); });
 }
 function startListening() { listening = true; micBtn.classList.add('listening'); micBtn.title = 'Listening… tap to stop'; recognition.start(); }
 function stopListening() { listening = false; micBtn.classList.remove('listening'); micBtn.title = 'Add task by voice'; try { recognition.stop(); } catch(e) {} }
+
 document.getElementById('voice-save-btn').addEventListener('click', () => {
   const name = voiceText.value.trim();
   if (!name) return;
-  addTask(name);
+  addTask(
+    name,
+    document.getElementById('voice-owner').value,
+    document.getElementById('voice-priority').value,
+    document.getElementById('voice-due').value
+  );
   voiceConfirm.classList.remove('visible');
   voiceText.value = '';
 });
-document.getElementById('voice-cancel-btn').addEventListener('click', () => { voiceConfirm.classList.remove('visible'); voiceText.value = ''; });
+document.getElementById('voice-cancel-btn').addEventListener('click', () => {
+  voiceConfirm.classList.remove('visible');
+  voiceText.value = '';
+});
 voiceText.addEventListener('keydown', e => {
   if (e.key === 'Enter') document.getElementById('voice-save-btn').click();
   if (e.key === 'Escape') document.getElementById('voice-cancel-btn').click();
 });
 
+// ── HELPERS ───────────────────────────────────────────────────────
 function dueBadge(due) {
   if (!due) return '';
   const diff = Math.round((new Date(due + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
@@ -455,113 +497,181 @@ function dueBadge(due) {
   if (diff === 0) return `<span class="due-badge due-soon">Today</span>`;
   if (diff === 1) return `<span class="due-badge due-soon">Tomorrow</span>`;
   if (diff <= 3) return `<span class="due-badge due-soon">In ${diff}d</span>`;
-  return `<span class="due-badge due-ok">${due.slice(5).replace('-', '/')}</span>`;
+  return `<span class="due-badge due-ok">${due.slice(5).replace('-','/')}</span>`;
 }
-
 function focusedTasks() { return tasks.filter(t => t.focused); }
-
 function filtered() {
   return tasks.filter(t => {
     if (activeFilter === 'all') return true;
     if (activeFilter === 'done') return t.done;
     if (activeFilter === 'active') return !t.done;
     if (activeFilter === 'high') return t.priority === 'high' && !t.done;
-    if (activeFilter === 'overdue') return t.due && !t.done && new Date(t.due + 'T00:00:00') < new Date(todayStr + 'T00:00:00');
+    if (activeFilter === 'overdue') return t.due && !t.done && new Date(t.due+'T00:00:00') < new Date(todayStr+'T00:00:00');
     if (['andrew','rose','shared'].includes(activeFilter)) return t.tag === activeFilter;
     return true;
   });
 }
-
 function sorted(arr) {
   const a = [...arr];
-  if (activeSort === 'priority') a.sort((x, y) => PORD[x.priority] - PORD[y.priority]);
-  else if (activeSort === 'alpha') a.sort((x, y) => x.name.localeCompare(y.name));
-  else if (activeSort === 'due') a.sort((x, y) => { if (!x.due && !y.due) return 0; if (!x.due) return 1; if (!y.due) return -1; return x.due.localeCompare(y.due); });
-  else a.sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+  if (activeSort === 'priority') a.sort((x,y) => PORD[x.priority]-PORD[y.priority]);
+  else if (activeSort === 'alpha') a.sort((x,y) => x.name.localeCompare(y.name));
+  else if (activeSort === 'due') a.sort((x,y) => { if(!x.due&&!y.due)return 0; if(!x.due)return 1; if(!y.due)return -1; return x.due.localeCompare(y.due); });
+  else a.sort((x,y) => new Date(y.created_at)-new Date(x.created_at));
   return a;
 }
 
+// ── RENDER STATS ──────────────────────────────────────────────────
 function renderStats() {
-  const total = tasks.length, done = tasks.filter(t => t.done).length;
-  const high = tasks.filter(t => t.priority === 'high' && !t.done).length;
-  const overdue = tasks.filter(t => t.due && !t.done && new Date(t.due + 'T00:00:00') < new Date(todayStr + 'T00:00:00')).length;
+  const total = tasks.length, done = tasks.filter(t=>t.done).length;
+  const high = tasks.filter(t=>t.priority==='high'&&!t.done).length;
+  const overdue = tasks.filter(t=>t.due&&!t.done&&new Date(t.due+'T00:00:00')<new Date(todayStr+'T00:00:00')).length;
   document.getElementById('stats').innerHTML = `
-    <div class="stat"><div class="stat-num">${total - done}</div><div class="stat-lbl">Remaining</div></div>
+    <div class="stat"><div class="stat-num">${total-done}</div><div class="stat-lbl">Remaining</div></div>
     <div class="stat"><div class="stat-num">${high}</div><div class="stat-lbl">High priority</div></div>
-    <div class="stat"><div class="stat-num ${overdue > 0 ? 'overdue' : ''}">${overdue}</div><div class="stat-lbl">Overdue</div></div>
+    <div class="stat"><div class="stat-num ${overdue>0?'overdue':''}">${overdue}</div><div class="stat-lbl">Overdue</div></div>
     <div class="stat"><div class="stat-num">${done}</div><div class="stat-lbl">Completed</div></div>`;
 }
 
+// ── RENDER TASK HTML ──────────────────────────────────────────────
 function taskHTML(t) {
   const subs = subtasksMap[t.id] || [];
-  const subsDone = subs.filter(s => s.done).length;
+  const subsDone = subs.filter(s=>s.done).length;
   const hasSubs = subs.length > 0;
   const isExpanded = expandedTasks.has(t.id);
+  const isEditing = editingTaskId === t.id;
   const expandIcon = hasSubs ? (isExpanded ? '▾' : '▸') : '▸';
-  const subProgress = hasSubs ? `<span class="subtask-progress">${subsDone}/${subs.length} steps done</span>` : '';
+  const ownerLabel = OWNER_LABELS[t.tag] || t.tag;
+
   const subsHTML = subs.map(s => `
     <div class="subtask-row">
-      <button class="subtask-check${s.done ? ' checked' : ''}" data-tid="${t.id}" data-sid="${s.id}"></button>
-      <span class="subtask-name${s.done ? ' done' : ''}">${s.name}</span>
+      <button class="subtask-check${s.done?' checked':''}" data-tid="${t.id}" data-sid="${s.id}"></button>
+      <span class="subtask-name${s.done?' done':''}">${s.name}</span>
       <button class="subtask-del" data-tid="${t.id}" data-sid="${s.id}">×</button>
     </div>`).join('');
-  const ownerLabel = OWNER_LABELS[t.tag] || t.tag;
-  return `<div class="task-card${t.done ? ' done' : ''}${t.focused ? ' focused' : ''}" data-id="${t.id}">
-    <div class="task-main">
-      <button class="check-btn${t.done ? ' checked' : ''}" data-id="${t.id}"></button>
-      <span class="task-name">${t.name}</span>
-      ${dueBadge(t.due)}
-      <span class="tag tag-${t.tag}">${ownerLabel}</span>
-      <span class="priority-dot p-${t.priority}"></span>
-      <button class="expand-btn${hasSubs ? ' has-subtasks' : ''}" data-id="${t.id}" title="Subtasks">${expandIcon}</button>
-      <button class="focus-btn${t.focused ? ' pinned' : ''}" data-id="${t.id}">${t.focused ? '◆' : '◇'}</button>
-      <button class="delete-btn" data-id="${t.id}">×</button>
-    </div>
-    <div class="subtasks-panel${isExpanded ? ' open' : ''}" data-id="${t.id}">
-      ${subProgress}
+
+  const editPanel = `
+    <div class="edit-panel${isEditing?' open':''}" data-id="${t.id}">
+      <input type="text" class="edit-name" data-id="${t.id}" value="${t.name.replace(/"/g,'&quot;')}" placeholder="Task name" />
+      <div class="edit-row">
+        <select class="edit-owner" data-id="${t.id}">
+          <option value="andrew"${t.tag==='andrew'?' selected':''}>A — Andrew</option>
+          <option value="rose"${t.tag==='rose'?' selected':''}>R — Rose</option>
+          <option value="shared"${t.tag==='shared'?' selected':''}>Shared</option>
+        </select>
+        <select class="edit-priority" data-id="${t.id}">
+          <option value="high"${t.priority==='high'?' selected':''}>High</option>
+          <option value="medium"${t.priority==='medium'?' selected':''}>Medium</option>
+          <option value="low"${t.priority==='low'?' selected':''}>Low</option>
+        </select>
+        <input type="date" class="edit-due" data-id="${t.id}" value="${t.due||''}" />
+      </div>
+      <div class="edit-actions">
+        <button class="edit-save-btn primary" data-id="${t.id}">Save</button>
+        <button class="edit-cancel-btn" data-id="${t.id}">Cancel</button>
+      </div>
+    </div>`;
+
+  const subtasksPanel = `
+    <div class="subtasks-panel${isExpanded?' open':''}" data-id="${t.id}">
+      ${hasSubs ? `<span class="subtask-progress">${subsDone}/${subs.length} steps done</span>` : ''}
       <div class="subtask-list">${subsHTML}</div>
       <div class="subtask-add-row">
         <input type="text" class="subtask-input" data-tid="${t.id}" placeholder="Add a step…" />
         <button class="subtask-add-btn" data-tid="${t.id}">Add</button>
       </div>
+    </div>`;
+
+  return `<div class="task-card${t.done?' done':''}${t.focused?' focused':''}" data-id="${t.id}">
+    <div class="task-main">
+      <button class="check-btn${t.done?' checked':''}" data-id="${t.id}"></button>
+      <span class="task-name">${t.name}</span>
+      ${dueBadge(t.due)}
+      <span class="tag tag-${t.tag}">${ownerLabel}</span>
+      <span class="priority-dot p-${t.priority}"></span>
+      <button class="icon-btn edit-btn${isEditing?' always':''}" data-id="${t.id}" title="Edit task">✎</button>
+      <button class="icon-btn expand-btn${hasSubs?' always has-subtasks':''}" data-id="${t.id}" title="Subtasks">${expandIcon}</button>
+      <button class="icon-btn focus-btn${t.focused?' always pinned':''}" data-id="${t.id}" title="${t.focused?'Remove from focus':'Add to focus'}">${t.focused?'◆':'◇'}</button>
+      <button class="icon-btn delete-btn" data-id="${t.id}" title="Delete">×</button>
     </div>
+    ${editPanel}
+    ${subtasksPanel}
   </div>`;
 }
 
+// ── RENDER TASKS ──────────────────────────────────────────────────
 function renderTasks() {
   const container = document.getElementById('task-container');
   const list = sorted(filtered());
   if (!list.length) { container.innerHTML = '<div class="empty">No tasks here.</div>'; return; }
-  const active = list.filter(t => !t.done), done = list.filter(t => t.done);
+  const active = list.filter(t=>!t.done), done = list.filter(t=>t.done);
   let html = '';
   if (active.length) html += `<div class="section-label">Active</div><div class="task-list">${active.map(taskHTML).join('')}</div>`;
   if (done.length) html += `<div class="section-label" style="margin-top:1.25rem">Completed</div><div class="task-list">${done.map(taskHTML).join('')}</div>`;
   container.innerHTML = html;
 
-  container.querySelectorAll('.check-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { done: !t.done }); }));
+  container.querySelectorAll('.check-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = tasks.find(t=>String(t.id)===b.dataset.id); if(t) updateTask(t.id,{done:!t.done}); }));
   container.querySelectorAll('.delete-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); deleteTask(b.dataset.id); }));
-  container.querySelectorAll('.focus-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = tasks.find(t => String(t.id) === b.dataset.id); if (!t || (!t.focused && focusedTasks().length >= 3)) return; updateTask(t.id, { focused: !t.focused }); }));
-  container.querySelectorAll('.expand-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const id = b.dataset.id; if (expandedTasks.has(id)) expandedTasks.delete(id); else expandedTasks.add(id); renderTasks(); }));
-  container.querySelectorAll('.task-main').forEach(row => { row.addEventListener('click', e => { if (e.target.closest('button')) return; const id = row.closest('.task-card').dataset.id; if (expandedTasks.has(id)) expandedTasks.delete(id); else expandedTasks.add(id); renderTasks(); }); });
-  container.querySelectorAll('.subtask-check').forEach(b => b.addEventListener('click', () => { toggleSubtask(b.dataset.tid, b.dataset.sid, !b.classList.contains('checked')); }));
-  container.querySelectorAll('.subtask-del').forEach(b => b.addEventListener('click', () => { deleteSubtask(b.dataset.tid, b.dataset.sid); }));
-  container.querySelectorAll('.subtask-add-btn').forEach(b => b.addEventListener('click', () => { const input = container.querySelector(`.subtask-input[data-tid="${b.dataset.tid}"]`); const name = input.value.trim(); if (!name) return; addSubtask(b.dataset.tid, name); input.value = ''; }));
-  container.querySelectorAll('.subtask-input').forEach(input => { input.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const name = input.value.trim(); if (!name) return; addSubtask(input.dataset.tid, name); input.value = ''; }); });
+  container.querySelectorAll('.focus-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t=tasks.find(t=>String(t.id)===b.dataset.id); if(!t||(!t.focused&&focusedTasks().length>=3))return; updateTask(t.id,{focused:!t.focused}); }));
+
+  container.querySelectorAll('.expand-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const id=b.dataset.id; if(expandedTasks.has(id))expandedTasks.delete(id);else expandedTasks.add(id); renderTasks(); }));
+
+  // Edit button — toggle edit panel
+  container.querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = b.dataset.id;
+    editingTaskId = editingTaskId === id ? null : id;
+    if (editingTaskId) expandedTasks.delete(id);
+    renderTasks();
+  }));
+
+  // Save edit
+  container.querySelectorAll('.edit-save-btn').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = b.dataset.id;
+    const panel = container.querySelector(`.edit-panel[data-id="${id}"]`);
+    const name = panel.querySelector('.edit-name').value.trim();
+    if (!name) return;
+    const tag = panel.querySelector('.edit-owner').value;
+    const priority = panel.querySelector('.edit-priority').value;
+    const due = panel.querySelector('.edit-due').value || null;
+    updateTask(id, { name, tag, priority, due });
+    editingTaskId = null;
+  }));
+
+  // Cancel edit
+  container.querySelectorAll('.edit-cancel-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); editingTaskId = null; renderTasks(); }));
+
+  // Click row to expand subtasks (not edit)
+  container.querySelectorAll('.task-main').forEach(row => {
+    row.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      const id = row.closest('.task-card').dataset.id;
+      if (editingTaskId === id) return;
+      if (expandedTasks.has(id)) expandedTasks.delete(id); else expandedTasks.add(id);
+      renderTasks();
+    });
+  });
+
+  container.querySelectorAll('.subtask-check').forEach(b => b.addEventListener('click', () => toggleSubtask(b.dataset.tid, b.dataset.sid, !b.classList.contains('checked'))));
+  container.querySelectorAll('.subtask-del').forEach(b => b.addEventListener('click', () => deleteSubtask(b.dataset.tid, b.dataset.sid)));
+  container.querySelectorAll('.subtask-add-btn').forEach(b => b.addEventListener('click', () => { const inp=container.querySelector(`.subtask-input[data-tid="${b.dataset.tid}"]`); const name=inp.value.trim(); if(!name)return; addSubtask(b.dataset.tid,name); inp.value=''; }));
+  container.querySelectorAll('.subtask-input').forEach(inp => inp.addEventListener('keydown', e => { if(e.key!=='Enter')return; const name=inp.value.trim(); if(!name)return; addSubtask(inp.dataset.tid,name); inp.value=''; }));
 }
 
 function render() { renderStats(); renderTasks(); }
 
+// ── RENDER FOCUS ──────────────────────────────────────────────────
 function renderFocus() {
   const focused = focusedTasks();
   let shtml = '';
-  for (let i = 0; i < 3; i++) {
+  for (let i=0; i<3; i++) {
     const t = focused[i];
     if (t) {
-      const ownerLabel = OWNER_LABELS[t.tag] || t.tag;
-      shtml += `<div class="focus-slot filled${t.done ? ' slot-done' : ''}">
+      const ownerLabel = OWNER_LABELS[t.tag]||t.tag;
+      shtml += `<div class="focus-slot filled${t.done?' slot-done':''}">
         <span class="slot-num">${i+1}</span>
-        <button class="check-btn${t.done ? ' checked' : ''}" data-id="${t.id}" style="flex-shrink:0"></button>
-        <span class="slot-name${t.done ? ' slot-done' : ''}">${t.name}</span>
+        <button class="check-btn${t.done?' checked':''}" data-id="${t.id}" style="flex-shrink:0"></button>
+        <span class="slot-name${t.done?' slot-done':''}">${t.name}</span>
         ${dueBadge(t.due)}
         <span class="tag tag-${t.tag}">${ownerLabel}</span>
         <button class="remove-focus" data-id="${t.id}">×</button>
@@ -571,29 +681,29 @@ function renderFocus() {
     }
   }
   document.getElementById('focus-slots').innerHTML = shtml;
-  document.querySelectorAll('#focus-slots .check-btn').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { done: !t.done }).then(() => renderFocus()); }));
-  document.querySelectorAll('.remove-focus').forEach(b => b.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === b.dataset.id); if (t) updateTask(t.id, { focused: false }).then(() => renderFocus()); }));
+  document.querySelectorAll('#focus-slots .check-btn').forEach(b => b.addEventListener('click', () => { const t=tasks.find(t=>String(t.id)===b.dataset.id); if(t) updateTask(t.id,{done:!t.done}).then(()=>renderFocus()); }));
+  document.querySelectorAll('.remove-focus').forEach(b => b.addEventListener('click', () => { const t=tasks.find(t=>String(t.id)===b.dataset.id); if(t) updateTask(t.id,{focused:false}).then(()=>renderFocus()); }));
 
-  const done = focused.filter(t => t.done).length;
-  const pct = focused.length ? Math.round((done / focused.length) * 100) : 0;
+  const done = focused.filter(t=>t.done).length;
+  const pct = focused.length ? Math.round((done/focused.length)*100) : 0;
   document.getElementById('focus-progress').innerHTML = focused.length ? `
     <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-    <div class="progress-lbl">${done} of ${focused.length} done${pct === 100 ? ' — great work today!' : ''}</div>` : '';
+    <div class="progress-lbl">${done} of ${focused.length} done${pct===100?' — great work today!':''}</div>` : '';
 
-  const available = tasks.filter(t => !t.focused && !t.done).sort((a, b) => PORD[a.priority] - PORD[b.priority]);
+  const available = tasks.filter(t=>!t.focused&&!t.done).sort((a,b)=>PORD[a.priority]-PORD[b.priority]);
   const canAdd = focused.length < 3;
   const pick = document.getElementById('pick-list');
-  if (!available.length) { pick.innerHTML = '<div class="empty" style="padding:1rem 0">No more active tasks.</div>'; return; }
+  if (!available.length) { pick.innerHTML='<div class="empty" style="padding:1rem 0">No more active tasks.</div>'; return; }
   pick.innerHTML = available.map(t => {
-    const ownerLabel = OWNER_LABELS[t.tag] || t.tag;
-    return `<div class="pick-card${!canAdd ? ' maxed' : ''}" data-id="${t.id}">
+    const ownerLabel = OWNER_LABELS[t.tag]||t.tag;
+    return `<div class="pick-card${!canAdd?' maxed':''}" data-id="${t.id}">
       <span class="task-name">${t.name}</span>
       ${dueBadge(t.due)}
       <span class="tag tag-${t.tag}">${ownerLabel}</span>
       <span class="priority-dot p-${t.priority}"></span>
     </div>`;
   }).join('');
-  pick.querySelectorAll('.pick-card:not(.maxed)').forEach(c => c.addEventListener('click', () => { const t = tasks.find(t => String(t.id) === c.dataset.id); if (t) updateTask(t.id, { focused: true }).then(() => renderFocus()); }));
+  pick.querySelectorAll('.pick-card:not(.maxed)').forEach(c => c.addEventListener('click', () => { const t=tasks.find(t=>String(t.id)===c.dataset.id); if(t) updateTask(t.id,{focused:true}).then(()=>renderFocus()); }));
 }
 
 loadTasks();
